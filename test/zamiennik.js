@@ -36,7 +36,8 @@ exports.serwer = async (port = 0) => {
       if (/\/close$/.test(u)) { o.writeHead(204); return o.end(); }
       if (/\/upo$/.test(u)) { o.writeHead(200, { 'Content-Type': 'application/xml' }); return o.end('<UPO/>'); }
       if ((m = /^\/sessions\/S\d+\/invoices\/(F\d+)$/.exec(u))) return j(200, st.status[m[1]]);
-      if (u === '/invoices/query/metadata') { const s = +new URL(q.url, 'http://x').searchParams.get('pageOffset'); return j(200, { hasMore: s < 2, isTruncated: false, permanentStorageHwmDate: '2026-12-21T09:00:00Z', invoices: [koszt(s + 1)] }); }
+      if (u === '/invoices/query/metadata' && Date.parse(JSON.parse(t).dateRange.from) >= Date.now() - 60000) return j(400, { errors: [{ code: 21183, description: 'Zakres' }] });
+      if (u === '/invoices/query/metadata') { const s = +new URL(q.url, 'http://x').searchParams.get('pageOffset'); return j(200, { hasMore: s < 2, isTruncated: false, permanentStorageHwmDate: new Date(Date.now() - 60000).toISOString(), invoices: [koszt(s + 1)] }); }
       if ((m = /^\/invoices\/ksef\/(.+)$/.exec(u))) { const p = st.przyjete.find((x) => x.k === m[1]), k = /AF62(\d)/.exec(m[1]); const x = p ? p.xml : k ? kosztXml(+k[1]) : null; if (!x) return j(404, {}); o.writeHead(200, { 'Content-Type': 'application/xml' }); return o.end(x); }
       j(404, {});
     });
