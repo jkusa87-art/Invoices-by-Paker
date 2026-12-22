@@ -4,6 +4,6 @@ Faktury by Paker nie ma konta, reklam ani statystyk. Faktury, klienci i ustawien
 
 Program łączy się tylko z:
 - **KSeF** (Ministerstwo Finansów): wysyłka i pobieranie faktur. Wersja 0.2.0 używa wyłącznie środowiska testowego.
-- **wykazem podatników VAT** (wl-api.mf.gov.pl): gdy klikniesz „Pobierz dane po NIP”, wysyłany jest sam NIP.
+- **wykazem podatników VAT** (wykazpodatnikowvat.mf.gov.pl): gdy klikniesz „Pobierz dane po NIP”, wysyłany jest sam NIP.
 
 Autor: pakersoft.com
