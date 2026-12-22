@@ -274,6 +274,8 @@ $('#motyw').onclick = () => { mot = { system: 'light', light: 'dark', dark: 'sys
 $$('nav>button').forEach((b) => { b.onclick = () => idz(b.dataset.w); });
 window.onbeforeunload = (e) => { if (brudny) e.preventDefault(); };
 wolaj('wersja').then((v) => { $('#wersja').textContent = 'Wersja ' + v; });
+// Centrum zgłoszeń PakerSoft: e-mail idzie na pakersoft@gmail.com; z programu przekazujemy tylko nazwę, wersję i system
+$('#uwagi').onclick = async () => wolaj('strona', 'https://pakersoft.com/feedback/index.html#' + new URLSearchParams({ app: 'invoices', lang: 'pl', version: await wolaj('wersja'), platform: /Windows/.test(navigator.userAgent) ? 'Windows' : 'Linux' }));
 /* Nowe faktury kosztowe: sprawdzenie po starcie i co godzinę, dopóki program jest otwarty. */
 let nowe = 0;
 const licznik = () => { $('#nowe').hidden = !nowe; $('#nowe').textContent = nowe; };

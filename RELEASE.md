@@ -1,5 +1,7 @@
 **Wersja próbna.** Program łączy się na razie tylko z testowym KSeF. Dokumenty nie mają skutków prawnych, a prawdziwej faktury jeszcze nim nie wystawisz. Nie wpisuj prawdziwych danych.
 
+Nowość w 0.2.1: przycisk „Prześlij uwagi” w menu.
+
 - faktury, korekty, pro formy, wpłaty i PDF z kodami QR, dla firm z VAT i zwolnionych
 - wysyłka do KSeF, tryb offline24, pobieranie faktur kosztowych z powiadomieniami
 - klienci, produkty, podgląd przed wystawieniem, raport miesiąca, pliki CSV i XML dla księgowej
