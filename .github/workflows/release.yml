@@ -1,0 +1,81 @@
+name: Faktury by Paker
+on:
+  push: { branches: [main], tags: ['v*'] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  testy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm test
+  ksef:
+    name: próba na testowym KSeF
+    needs: testy
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --omit=dev
+      - run: npm run test:ksef
+  linux:
+    needs: testy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm run dist
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: dist/Faktury-Linux.AppImage, if-no-files-found: error }
+  windows:
+    needs: testy
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run dist:win
+      - name: Instalator i próba na Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if (-not (Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) { choco install nsis -y --no-progress }
+          Push-Location installer
+          & 'C:\Program Files (x86)\NSIS\makensis.exe' "/DVERSION=$v" '/DSRCDIR=..\dist\win-unpacked' faktury.nsi
+          if ($LASTEXITCODE -ne 0) { throw 'makensis' }
+          Pop-Location
+          Copy-Item "installer\Faktury-Setup-$v.exe" Faktury-Windows.exe
+          $p = Start-Process .\Faktury-Windows.exe -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Instalator: $($p.ExitCode)" }
+          $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerFaktury'
+          $i = Get-ItemProperty $key
+          if ($i.DisplayVersion -ne $v) { throw 'Zła wersja' }
+          $a = Start-Process (Join-Path $i.InstallLocation 'Faktury by Paker.exe') -PassThru
+          Start-Sleep 12
+          if ($a.HasExited) { throw "Program się zamknął: $($a.ExitCode)" }
+          Stop-Process -Name 'Faktury by Paker' -Force
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: Faktury-Windows.exe, if-no-files-found: error }
+  wydanie:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows, ksef]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: pliki, merge-multiple: true }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          [ "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")" ]
+          (cd pliki && sha256sum * > SHA256SUMS.txt)
+          # do czasu prób na prawdziwym KSeF każde wydanie jest oznaczone jako testowe
+          gh release create "$GITHUB_REF_NAME" --prerelease --title "Faktury by Paker $GITHUB_REF_NAME (wersja testowa)" --notes "Wersja testowa: łączy się wyłącznie z testowym KSeF, dokumenty nie mają skutków prawnych." pliki/*

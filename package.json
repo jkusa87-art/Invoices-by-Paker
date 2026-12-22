@@ -1,0 +1,56 @@
+{
+  "name": "faktury-by-paker",
+  "version": "0.2.0",
+  "description": "Faktury by Paker — faktury, klienci i KSeF",
+  "main": "main.js",
+  "author": "pakersoft.com",
+  "license": "MIT",
+  "scripts": {
+    "start": "node kopiuj.js && electron .",
+    "test": "node kopiuj.js && node --test test/*.test.js",
+    "dist:win": "node kopiuj.js && electron-builder --win dir",
+    "dist": "node kopiuj.js && electron-builder --linux AppImage",
+    "test:ksef": "node test/na-zywo.js"
+  },
+  "dependencies": {
+    "node-forge": "^1.4.5",
+    "qrcode": "^1.5.4",
+    "xmllint-wasm": "^5.0.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "xml-crypto": "^6.4.0",
+    "@xmldom/xmldom": "^0.9.12"
+  },
+  "build": {
+    "appId": "com.pakersoft.faktury",
+    "productName": "Faktury by Paker",
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*",
+      "app/**/*",
+      "schemy/**/*",
+      "build/icon.png"
+    ],
+    "asarUnpack": [
+      "node_modules/xmllint-wasm/**",
+      "schemy/**"
+    ],
+    "win": {
+      "target": "dir",
+      "icon": "build/icon.ico"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "build/icon.png",
+      "category": "Office",
+      "artifactName": "Faktury-Linux.${ext}"
+    },
+    "publish": null
+  },
+  "homepage": "https://pakersoft.com/"
+}
