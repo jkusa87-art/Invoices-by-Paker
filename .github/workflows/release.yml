@@ -1,6 +1,6 @@
 name: Faktury by Paker
 on:
-  push: { branches: [main], tags: ['v*'] }
+  push: { branches: [main, 'wydaj-v*'] }
   pull_request:
 permissions: { contents: read }
 jobs:
@@ -70,7 +70,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: Faktury-Windows.exe, if-no-files-found: error }
   wydanie:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/heads/wydaj-v')
     needs: [linux, windows, ksef]
     runs-on: ubuntu-latest
     permissions: { contents: write }
@@ -80,9 +80,10 @@ jobs:
         with: { path: pliki, merge-multiple: true }
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          [ "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")" ]
+          TAG="${GITHUB_REF_NAME#wydaj-}"
+          [ "$TAG" = "v$(node -p "require('./package.json').version")" ]
           (cd pliki && sha256sum * > SHA256SUMS.txt)
           # najpierw szkic z kompletem plików, dopiero potem publikacja
-          gh release create "$GITHUB_REF_NAME" --draft --title "Faktury by Paker $GITHUB_REF_NAME (wersja próbna)" --notes-file RELEASE.md pliki/*
-          [ "$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets|length')" = 3 ]
-          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+          gh release create "$TAG" --target "$GITHUB_SHA" --draft --title "Faktury by Paker $TAG (wersja próbna)" --notes-file RELEASE.md pliki/*
+          [ "$(gh release view "$TAG" --json assets --jq '.assets|length')" = 3 ]
+          gh release edit "$TAG" --draft=false --latest
