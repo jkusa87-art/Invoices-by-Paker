@@ -1,5 +1,7 @@
 # Faktury by Paker
 
+[English](README.en.md)
+
 Faktury, klienci i KSeF. Windows i Linux (Electron), licencja MIT.
 
 - faktury, korekty, pro formy, wpłaty, PDF z kodami QR
