@@ -78,7 +78,7 @@ ipcMain.handle('wolaj', async (e, nazwa, arg) => {
 
 function okno() {
   win = new BrowserWindow({ width: 1280, height: 840, minWidth: 860, minHeight: 600, title: 'Faktury by Paker', icon: path.join(__dirname, 'build', 'icon.png'), backgroundColor: '#f7fafc', webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false } });
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.setWindowOpenHandler(({ url }) => { if (STRONY.test(url)) shell.openExternal(url); return { action: 'deny' }; }); // dolny pasek i „Prześlij uwagi”
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.webContents.on('context-menu', (_e, p) => { if (p.isEditable || p.selectionText) Menu.buildFromTemplate([...(p.isEditable ? [{ role: 'cut', label: 'Wytnij' }] : []), { role: 'copy', label: 'Kopiuj' }, ...(p.isEditable ? [{ role: 'paste', label: 'Wklej' }] : [])]).popup({ window: win }); });
   win.webContents.on('will-prevent-unload', (e) => { if (dialog.showMessageBoxSync(win, { type: 'question', buttons: ['Zamknij bez zapisywania', 'Wróć'], defaultId: 1, cancelId: 1, title: 'Faktury by Paker', message: 'Masz niezapisany dokument.' }) === 0) e.preventDefault(); });
