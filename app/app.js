@@ -266,11 +266,8 @@ async function wystaw(id, rodzaj) {
 }
 async function wystawOffline(id) { const w = await wolaj('wystaw', id, 'offline'); await idz('podglad', id); info('Wystawiona offline. Wyślij do ' + w.doslacDo); }
 
-// motyw: jak w systemie, jasny, ciemny (jak w pozostałych programach Paker)
-const MOT = { system: 'Motyw: jak w systemie', light: 'Motyw: jasny', dark: 'Motyw: ciemny' }, ciemny = matchMedia('(prefers-color-scheme: dark)');
-let mot = localStorage.getItem('paker-theme') || 'system';
-function motyw() { document.documentElement.dataset.theme = mot === 'system' ? (ciemny.matches ? 'dark' : 'light') : mot; $('#motyw').textContent = MOT[mot]; }
-$('#motyw').onclick = () => { mot = { system: 'light', light: 'dark', dark: 'system' }[mot]; localStorage.setItem('paker-theme', mot); motyw(); }; ciemny.onchange = motyw; motyw();
+// motyw i język: wspólne okno ustawień Paker (koło zębate w rogu); dane firmy i certyfikaty są w widoku „Ustawienia”
+window.PakerMoreSettings = () => idz('ustawienia');
 $$('nav>button').forEach((b) => { b.onclick = () => idz(b.dataset.w); });
 window.onbeforeunload = (e) => { if (brudny) e.preventDefault(); };
 wolaj('wersja').then((v) => { $('#wersja').textContent = 'Wersja ' + v; });

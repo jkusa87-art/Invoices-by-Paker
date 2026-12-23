@@ -28,3 +28,6 @@ dialog{border:1px solid var(--l2);border-radius:14px;background:var(--karta);col
 #nowe{float:right;background:var(--a);color:var(--at);border-radius:9px;min-width:20px;padding:0 6px;text-align:center;font-size:13px;line-height:20px}
 .kafle{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}.kafle .karta{margin:0}.kafle dt{color:var(--t2)}.kafle dd{margin:2px 0 0;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.kafle small{color:var(--t2);font-weight:400}.kafle dl{margin:0}
 dialog.pod{width:min(900px,95vw)}dialog.pod iframe{height:min(72vh,900px);min-height:300px}@media(max-width:1020px){.kafle{grid-template-columns:1fr}}
+
+/* miejsce na koło zębate w prawym górnym rogu */
+.test{min-height:52px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-right:68px!important}
