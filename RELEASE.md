@@ -1,5 +1,5 @@
-## 0.2.4
+## 0.2.5
 
-Nowa ikona i animacja: w programie, w skrótach i w instalatorze.
+Ikona i animacja w jasnej wersji: lepiej je widać w małym rozmiarze i na pasku zadań.
 
-New icon and animation: in the program, shortcuts and installer.
+Lighter icon and animation, easier to see at small sizes and on the taskbar.
