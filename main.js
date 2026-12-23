@@ -1,5 +1,6 @@
 const { app, BrowserWindow, Menu, shell, ipcMain, dialog, safeStorage, Notification, session } = require('electron');
 const path = require('path'), fs = require('fs');
+const saveDir = require('./paker-folder')('Faktury', 'Invoices'); // Pobrane/Paker/<nazwa>, do zmiany w ustawieniach
 const { Magazyn } = require('./lib/magazyn');
 const { Usluga } = require('./lib/usluga');
 
@@ -16,7 +17,7 @@ function sejf() {
 }
 const nazwaPliku = (t) => String(t).replace(/[\\/:*?"<>|]+/g, '-').replace(/[^\w.\- ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]+/g, '_');
 async function zapiszJako(nazwa, dane, rozsz) {
-  const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), nazwaPliku(nazwa) + '.' + rozsz), filters: [{ name: rozsz.toUpperCase(), extensions: [rozsz] }] });
+  const r = await dialog.showSaveDialog(win, { defaultPath: path.join(saveDir(), nazwaPliku(nazwa) + '.' + rozsz), filters: [{ name: rozsz.toUpperCase(), extensions: [rozsz] }] });
   if (r.canceled || !r.filePath) return false;
   await fs.promises.writeFile(r.filePath, dane); return true;
 }

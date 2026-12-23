@@ -1,5 +1,5 @@
-## 0.2.5
+## 0.2.6
 
-Ikona i animacja w jasnej wersji: lepiej je widać w małym rozmiarze i na pasku zadań.
+**Jeden folder na pliki.** Program domyślnie zapisuje w `Pobrane/Paker/Faktury`. Inny folder wybierzesz w ustawieniach. Pliki zapisane wcześniej zostają tam, gdzie są.
 
-Lighter icon and animation, easier to see at small sizes and on the taskbar.
+**One folder for your files.** The program saves to `Downloads/Paker/Invoices` by default. You can choose another folder in the settings. Files saved earlier stay where they are.
