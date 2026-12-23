@@ -1,6 +1,6 @@
 {
   "name": "faktury-by-paker",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "Faktury by Paker — faktury, klienci i KSeF",
   "main": "main.js",
   "author": "pakersoft.com",
