@@ -1,6 +1,6 @@
 const { app, BrowserWindow, Menu, shell, ipcMain, dialog, safeStorage, Notification, session } = require('electron');
 const path = require('path'), fs = require('fs');
-const saveDir = require('./paker-folder')('Faktury', 'Invoices'); // Pobrane/Paker/<nazwa>, do zmiany w ustawieniach
+const saveDir = require('./paker-folder')('Faktury', 'Invoices'); // Pulpit/Paker/<nazwa>, do zmiany w ustawieniach
 const { Magazyn } = require('./lib/magazyn');
 const { Usluga } = require('./lib/usluga');
 
