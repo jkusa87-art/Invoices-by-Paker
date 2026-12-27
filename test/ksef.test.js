@@ -5,7 +5,7 @@ const T = '2026-12-21T10:00:00Z', nip = '5265877635';
 const para = () => { const t = P.certyfikatTestowy(nip, 'Firma Żółć'); return P.wczytaj(t.cert, t.klucz); };
 const ecPara = () => { const { privateKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' }); return { cert: para().cert, klucz: privateKey }; };
 test('certyfikat testowy i hasła', () => {
-  const t = P.certyfikatTestowy(nip, 'Firma'); const p = P.wczytaj(t.cert, t.klucz); a.match(p.cert.subject, /VATPL-5265877635/);
+  const t = P.certyfikatTestowy(nip, 'Firma'); const p = P.wczytaj(t.cert, t.klucz); a.match(p.cert.subject, /VATPL-5265877635/); const z = para().cert.subject; a.match(z, /O=Firma Żółć(\n|$)/); a.match(z, /CN=TEST Firma Żółć(\n|$)/); // polskie litery w nazwie firmy
   const enc = p.klucz.export({ type: 'pkcs8', format: 'pem', cipher: 'aes-256-cbc', passphrase: 'abc' });
   P.wczytaj(t.cert, enc, 'abc'); a.throws(() => P.wczytaj(t.cert, enc, 'zle'), /Hasło/); a.throws(() => P.wczytaj(t.cert, enc), /Hasło/);
   a.throws(() => P.wczytaj(t.cert, P.certyfikatTestowy(nip, 'X').klucz), /nie pasuje/); a.throws(() => P.wczytaj('x', 'y'), /certyfikatu/);
