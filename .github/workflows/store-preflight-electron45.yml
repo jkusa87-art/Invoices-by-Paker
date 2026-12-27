@@ -1,0 +1,75 @@
+{
+  "name": "Invoices — isolated Store preflight (no publication)",
+  "on": {
+    "push": {
+      "branches": [
+        "store-preflight-electron45-20261227"
+      ],
+      "paths": [
+        ".github/workflows/store-preflight-electron45.yml"
+      ]
+    }
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "concurrency": {
+    "group": "store-preflight-Invoices-by-Paker",
+    "cancel-in-progress": false
+  },
+  "jobs": {
+    "review": {
+      "if": "github.repository == 'jkusa87-art/Invoices-by-Paker' && github.ref == 'refs/heads/store-preflight-electron45-20261227'",
+      "runs-on": "windows-latest",
+      "timeout-minutes": 30,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "actions/setup-node@v4",
+          "with": {
+            "node-version": 22
+          }
+        },
+        {
+          "name": "Exact stable lock and both audits",
+          "shell": "pwsh",
+          "run": "$ErrorActionPreference='Stop'\nif((node -p \"require('./package.json').version\") -ne '0.2.8'){throw 'Source version mismatch'}\nif((node -p \"require('./package-lock.json').packages['node_modules/electron'].version\") -ne '45.8.2'){throw 'Locked runtime mismatch'}\nnpm ci --no-audit --no-fund\nif($LASTEXITCODE){throw 'Dependency installation failed'}\nnpm audit --omit=dev --json | Set-Content -Encoding UTF8 review-audit-production.json\n$prod=$LASTEXITCODE\nnpm audit --json | Set-Content -Encoding UTF8 review-audit-full.json\n$full=$LASTEXITCODE\nWrite-Host \"Audit exit: production=$prod full=$full\"\n$a=Get-Content review-audit-full.json -Raw|ConvertFrom-Json\n$a.metadata.vulnerabilities|ConvertTo-Json -Compress|Write-Host\nif($a.vulnerabilities){$a.vulnerabilities.PSObject.Properties|ForEach-Object{Write-Host (\"Advisory: \"+$_.Name+\" severity=\"+$_.Value.severity+\" range=\"+$_.Value.range)}}\nif($prod -ne 0 -or $full -ne 0){throw 'Dependency audit requires review'}\nif((node -p \"require('electron/package.json').version\") -ne '45.8.2'){throw 'Electron runtime mismatch'}"
+        },
+        {
+          "name": "Existing offline tests with local synthetic KSeF fixture (not live KSeF)",
+          "shell": "pwsh",
+          "run": "$ErrorActionPreference='Stop'\nnpm test\nif($LASTEXITCODE){throw 'Offline regression failed'}\nnode --check main.js\nif($LASTEXITCODE){throw 'Main syntax check failed'}"
+        },
+        {
+          "name": "Windows executable layout only; never publish",
+          "shell": "pwsh",
+          "env": {
+            "CSC_IDENTITY_AUTO_DISCOVERY": "false"
+          },
+          "run": "$ErrorActionPreference='Stop'\nnpm run dist:win -- --publish never\nif($LASTEXITCODE){throw 'Build failed'}"
+        },
+        {
+          "name": "Actual executable startup with empty disposable profile",
+          "shell": "pwsh",
+          "run": "$ErrorActionPreference='Stop'\n$env:PAKER_DANE=Join-Path $env:RUNNER_TEMP 'invoices-store-empty-profile'\nNew-Item -ItemType Directory -Force $env:PAKER_DANE|Out-Null\n$exe=Join-Path $PWD 'dist/win-unpacked/Faktury by Paker.exe'\nif(!(Test-Path $exe)){throw 'Missing packaged executable'}\n$p=Start-Process $exe -PassThru\ntry{$ok=$false;for($i=0;$i -lt 60;$i++){Start-Sleep -Milliseconds 500;$p.Refresh();if($p.HasExited){throw 'App exited'};if($p.MainWindowHandle -ne [IntPtr]::Zero){$ok=$true;break}};if(-not $ok){throw 'No application window'};Write-Host 'PASS: unpacked layout starts, not MSIX install'}finally{if(-not $p.HasExited){$p.CloseMainWindow()|Out-Null;if(-not $p.WaitForExit(20000)){$p.Kill();throw 'App did not close'}}}"
+        },
+        {
+          "name": "Retain audit and manifests only",
+          "if": "always()",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "invoices-store-preflight-evidence",
+            "path": "review-audit-*.json\npackage.json\npackage-lock.json",
+            "if-no-files-found": "warn",
+            "retention-days": 7
+          }
+        }
+      ]
+    }
+  }
+}
