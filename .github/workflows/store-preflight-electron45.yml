@@ -38,7 +38,7 @@
         {
           "name": "Exact stable lock and both audits",
           "shell": "pwsh",
-          "run": "$ErrorActionPreference='Stop'\nif((node -p \"require('./package.json').version\") -ne '0.2.8'){throw 'Source version mismatch'}\nif((node -p \"require('./package-lock.json').packages['node_modules/electron'].version\") -ne '45.8.2'){throw 'Locked runtime mismatch'}\nnpm ci --no-audit --no-fund\nif($LASTEXITCODE){throw 'Dependency installation failed'}\nnpm audit --omit=dev --json | Set-Content -Encoding UTF8 review-audit-production.json\n$prod=$LASTEXITCODE\nnpm audit --json | Set-Content -Encoding UTF8 review-audit-full.json\n$full=$LASTEXITCODE\nWrite-Host \"Audit exit: production=$prod full=$full\"\n$a=Get-Content review-audit-full.json -Raw|ConvertFrom-Json\n$a.metadata.vulnerabilities|ConvertTo-Json -Compress|Write-Host\nif($a.vulnerabilities){$a.vulnerabilities.PSObject.Properties|ForEach-Object{Write-Host (\"Advisory: \"+$_.Name+\" severity=\"+$_.Value.severity+\" range=\"+$_.Value.range)}}\nif($prod -ne 0 -or $full -ne 0){throw 'Dependency audit requires review'}\nif((node -p \"require('electron/package.json').version\") -ne '45.8.2'){throw 'Electron runtime mismatch'}"
+          "run": "$ErrorActionPreference='Stop'\nif((node -p \"require('./package.json').version\") -ne '0.2.8'){throw 'Source version mismatch'}\nif((node -p \"require('./package-lock.json').packages['node_modules/electron'].version\") -ne '45.8.2'){throw 'Locked runtime mismatch'}\n# Review-only pins from verified audit: never force minimatch 3/5 consumers to 11.\nnode -e \"const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));p.overrides={...p.overrides,tar:'8.1.12','semver@>=7.0.0 <=7.8.5':'7.8.6','@electron/universal':'3.0.6','minimatch@^10.2.5':'11.0.28'};fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')\"\nif($LASTEXITCODE){throw 'Review pins failed'}\nCopy-Item package-lock.json review-original-lock.json\nRemove-Item package-lock.json\nnpm install --ignore-scripts --no-audit --no-fund\nif($LASTEXITCODE){throw 'Review lock resolution failed'}\nnpm ls @electron/universal minimatch --all\nif($LASTEXITCODE){throw 'Invalid dependency graph'}\nnpm ci --no-audit --no-fund\nif($LASTEXITCODE){throw 'Dependency installation failed'}\nnpm audit --omit=dev --json | Set-Content -Encoding UTF8 review-audit-production.json\n$prod=$LASTEXITCODE\nnpm audit --json | Set-Content -Encoding UTF8 review-audit-full.json\n$full=$LASTEXITCODE\nWrite-Host \"Audit exit: production=$prod full=$full\"\n$a=Get-Content review-audit-full.json -Raw|ConvertFrom-Json\n$a.metadata.vulnerabilities|ConvertTo-Json -Compress|Write-Host\nif($a.vulnerabilities){$a.vulnerabilities.PSObject.Properties|ForEach-Object{Write-Host (\"Advisory: \"+$_.Name+\" severity=\"+$_.Value.severity+\" range=\"+$_.Value.range)}}\nif($prod -ne 0 -or $full -ne 0){throw 'Dependency audit requires review'}\nif((node -p \"require('electron/package.json').version\") -ne '45.8.2'){throw 'Electron runtime mismatch'}"
         },
         {
           "name": "Existing offline tests with local synthetic KSeF fixture (not live KSeF)",
@@ -64,7 +64,7 @@
           "uses": "actions/upload-artifact@v4",
           "with": {
             "name": "invoices-store-preflight-evidence",
-            "path": "review-audit-*.json\npackage.json\npackage-lock.json",
+            "path": "review-audit-*.json\npackage.json\npackage-lock.json\nreview-original-lock.json",
             "if-no-files-found": "warn",
             "retention-days": 7
           }
