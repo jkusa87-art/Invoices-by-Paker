@@ -7,7 +7,7 @@ const { Usluga } = require('./lib/usluga');
 if (process.env.PAKER_DANE) app.setPath('userData', process.env.PAKER_DANE);
 app.commandLine.appendSwitch('lang', 'pl');
 let win, u;
-const STRONY = /^https:\/\/((www\.)?pakersoft\.com|(ksef|ap-test\.ksef|ap\.ksef)\.(podatki\.gov\.pl|mf\.gov\.pl))(\/|$)/;
+const STRONY = /^https:\/\/((www\.)?pakersoft\.com|github\.com\/jkusa87-art|(ksef|ap-test\.ksef|ap\.ksef)\.(podatki\.gov\.pl|mf\.gov\.pl))(\/|$)/;
 
 /** Systemowy magazyn haseł. Na Linuksie bez portfela kluczy Electron „szyfruje” jawnie, więc wtedy go nie używamy. */
 function sejf() {

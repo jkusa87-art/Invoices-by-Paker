@@ -1,5 +1,5 @@
-## 0.2.8
+## 0.2.9
 
-W ustawieniach jest przycisk „Jak to działa”. Otwiera krótką, animowaną instrukcję programu w Twoim języku (potrzebny jest internet). Certyfikat próbny pokazuje polskie litery w nazwie firmy poprawnie.
+Gdy pojawi się nowa wersja, program zapyta: „Aktualizuj” albo „Pomiń”. Pominięta wersja już nie wraca, a o następnej program zapyta znowu.
 
-Settings now have a “How it works” button. It opens a short animated guide to the program in your language (internet required). The trial certificate now shows Polish letters in the company name correctly.
+When a new version is out, the program asks: “Update” or “Skip”. A skipped version does not come back, and the program asks again about the next one.
