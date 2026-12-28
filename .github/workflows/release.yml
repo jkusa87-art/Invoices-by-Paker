@@ -1,6 +1,6 @@
 name: Faktury by Paker
 on:
-  push: { branches: [main, 'wydaj-v*'] }
+  push: { branches: [main, 'test-*', 'wydaj-v*'] }
   pull_request:
 permissions: { contents: read }
 jobs:
