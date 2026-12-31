@@ -31,6 +31,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci && npm run dist
+      - run: npx --no-install install-electron && xvfb-run -a node test/wznowienie.cjs
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: dist/Faktury-Linux.AppImage, if-no-files-found: error }
   windows:
@@ -61,7 +62,11 @@ jobs:
           $a = Start-Process (Join-Path $i.InstallLocation 'Faktury by Paker.exe') -PassThru
           Start-Sleep 12
           if ($a.HasExited) { throw "Program się zamknął: $($a.ExitCode)" }
-          Stop-Process -Name 'Faktury by Paker' -Force
+          $ready = Join-Path $env:ProgramData 'Paker\aktualizacja\Faktury by Paker.gotowy'
+          if (!(Test-Path $ready)) { throw 'brak gotowości do aktualizacji' }
+          $p = Start-Process .\Faktury-Windows.exe -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Aktualizacja przy otwartym programie: $($p.ExitCode)" }
+          if (!$a.HasExited -or (Test-Path $ready)) { throw 'Program nie zamknął się sam przed aktualizacją' }
           Start-Sleep 2
           Start-Process (($i.UninstallString).Trim('"')) -ArgumentList '/S' -Wait
           for ($n = 0; $n -lt 30 -and (Test-Path $key); $n++) { Start-Sleep 1 }

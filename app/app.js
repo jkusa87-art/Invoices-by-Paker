@@ -1,7 +1,7 @@
 'use strict';
 const R = window.Rachunek, $ = (s, g = document) => g.querySelector(s), $$ = (s, g = document) => [...g.querySelectorAll(s)];
 const h = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-let S, widok = 'faktury', brudny = false, filtr = '', szuk = '';
+let S, widok = 'faktury', brudny = false, filtr = '', szuk = '', argi = [], zywy = null, zajete = 0;
 const tresc = $('#tresc'), okno = $('#okno');
 const zl = (g) => R.ladnie(g) + ' zł';
 
@@ -29,13 +29,13 @@ const pytajHaslo = (r) => dialog(`<form><h2>Hasło do klucza KSeF</h2><p class="
 
 /** Uruchamia czynność przycisku: blokuje go, pokazuje postęp, a błąd zamienia na okno. */
 async function czyn(b, fn, tekst) {
-  const t = b && b.textContent; if (b) { b.disabled = true; if (tekst) b.textContent = tekst; }
-  try { return await fn(); } catch (e) { await komunikat('Nie udało się', e.message); } finally { if (b && b.isConnected) { b.disabled = false; b.textContent = t; } }
+  zajete++; const t = b && b.textContent; if (b) { b.disabled = true; if (tekst) b.textContent = tekst; }
+  try { return await fn(); } catch (e) { await komunikat('Nie udało się', e.message); } finally { zajete--; if (b && b.isConnected) { b.disabled = false; b.textContent = t; } }
 }
 async function odswiez() { S = await wolaj('stan'); }
 async function idz(w, ...a) {
   if (brudny && !(await potwierdz('Porzucić zmiany?', 'Dokument ma niezapisane zmiany.', 'Porzuć'))) return;
-  brudny = false; widok = w; if (w === 'koszty') { nowe = 0; licznik(); } await odswiez();
+  brudny = false; widok = w; argi = a; zywy = null; if (w === 'koszty') { nowe = 0; licznik(); } await odswiez();
   $$('nav>button').forEach((b) => b.toggleAttribute('aria-current', b.dataset.w === (w === 'podglad' || w === 'edytor' ? 'faktury' : w === 'koszt' ? 'koszty' : w)));
   await WIDOKI[w](...a); tresc.scrollTop = 0;
 }
@@ -81,7 +81,7 @@ ${zal.length ? `<div class="pas ${pilne.length ? 'zle' : ''}"><span>${pilne.leng
   },
 
   edytor(f0) {
-    const f = JSON.parse(JSON.stringify(f0)), kor = f.rodzaj === 'KOR', vat = S.firma.vat;
+    const f = JSON.parse(JSON.stringify(f0)), kor = f.rodzaj === 'KOR', vat = S.firma.vat; zywy = f;
     f.zwolnienie = f.zwolnienie || { typ: 'A', tekst: '' };
     const n = f.nabywca, nazwy = [...new Set(S.produkty.map((p) => p.nazwa).concat(S.faktury.flatMap((x) => x.pozycje.map((p) => p.nazwa)).filter(Boolean).slice(-200)))];
     tresc.innerHTML = `<div class="gora"><h1>${{ VAT: 'Faktura', KOR: 'Korekta faktury ' + h(kor ? f.kor.numer : ''), PRO: 'Pro forma' }[f.rodzaj]}</h1>${f.id ? '<button class="zly" id="usun">Usuń szkic</button>' : ''}<button id="podgl">Podgląd</button><button id="zapisz">Zapisz szkic</button><button class="gl" id="wystaw">${f.rodzaj === 'PRO' ? 'Wystaw pro formę' : 'Wystaw i wyślij do KSeF'}</button></div>
@@ -284,4 +284,16 @@ async function sprawdzKoszty() {
   if (widok === 'koszty') { nowe = 0; licznik(); await WIDOKI.koszty(); }
 }
 setInterval(sprawdzKoszty, 3600e3); setTimeout(sprawdzKoszty, 3000);
-idz('faktury').then(() => { if (!S.firma.nip) idz('ustawienia'); });
+/* Aktualizacja otwartego programu: co zapamiętać (null = teraz nie można zamknąć) i jak do tego wrócić. */
+window.pakerZapiszPrace = () => {
+  if (okno.open || zajete || !S || (widok === 'edytor' && !zywy)) return null;
+  return { widok, arg: widok === 'edytor' ? zywy : argi[0], brudny, szuk, filtr, firma: widok === 'ustawienia' && brudny ? Object.fromEntries($$('#firma [data-p]').map((x) => [x.dataset.p, x.value])) : null };
+};
+async function wznow(k) {
+  szuk = k.szuk || ''; filtr = k.filtr || '';
+  const jest = { podglad: () => S.faktury.some((f) => f.id === k.arg), koszt: () => S.koszty.some((x) => x.id === k.arg), edytor: () => !!k.arg }[k.widok];
+  if (!WIDOKI[k.widok] || (jest && !jest())) await idz('faktury'); else await idz(k.widok, ...(k.arg == null ? [] : [k.arg]));
+  if (k.widok === 'ustawienia' && k.firma) { $$('#firma [data-p]').forEach((x) => { if (k.firma[x.dataset.p] != null) x.value = k.firma[x.dataset.p]; }); $('[data-p=vat]').onchange(); }
+  brudny = !!k.brudny; await wolaj('wznowione');
+}
+idz('faktury').then(async () => { const k = await wolaj('wznow'); if (k) await wznow(k); else if (!S.firma.nip) await idz('ustawienia'); });

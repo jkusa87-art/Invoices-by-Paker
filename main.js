@@ -67,14 +67,29 @@ const OKNO = {
   folder() { shell.openPath(u.m.kat); },
   strona(url) { if (STRONY.test(url)) shell.openExternal(url); },
   wersja: () => app.getVersion(),
+  wznow() { try { const k = JSON.parse(fs.readFileSync(kopia(), 'utf8')); return k.brudny || Date.now() - k.kiedy < 864e5 ? k : null; } catch { return null; } },
+  wznowione() { fs.rmSync(kopia(), { force: true }); },
 };
+/* Aktualizacja otwartego programu (wznowienie.js): niezapisany dokument i otwarty widok wracają po uruchomieniu. */
+const kopia = () => path.join(app.getPath('userData'), 'wznow.json');
+let wToku = 0;
+async function zapiszPrace() {
+  if (!win || win.isDestroyed()) return true;
+  for (let i = 0; wToku && i < 60; i++) await new Promise((r) => setTimeout(r, 200)); // np. wysyłanie do KSeF
+  if (wToku) return false;
+  const k = await win.webContents.executeJavaScript('window.pakerZapiszPrace ? window.pakerZapiszPrace() : null'); if (!k) return false;
+  fs.writeFileSync(kopia() + '.tmp', JSON.stringify({ ...k, kiedy: Date.now() }), { mode: 0o600 }); fs.renameSync(kopia() + '.tmp', kopia());
+  win.webContents.session.flushStorageData(); await new Promise((r) => setTimeout(r, 1000));
+  return !wToku;
+}
 ipcMain.handle('wolaj', async (e, nazwa, arg) => {
   if (!win || e.senderFrame !== win.webContents.mainFrame) return { blad: 'Niedozwolone wywołanie.' };
+  wToku++;
   try {
     if (USLUGA.includes(nazwa)) return { ok: await u[nazwa](...arg) };
     if (Object.hasOwn(OKNO, nazwa)) return { ok: await OKNO[nazwa](...arg) };
     return { blad: 'Nieznane polecenie.' };
-  } catch (err) { return { blad: err.message }; }
+  } catch (err) { return { blad: err.message }; } finally { wToku--; }
 });
 
 function okno() {
@@ -98,6 +113,7 @@ else {
     }
     session.defaultSession.setSpellCheckerEnabled(false); // inaczej Chromium pobiera słownik z internetu
     okno();
+    require('./wznowienie.js')(app, zapiszPrace);
   });
   app.on('window-all-closed', () => app.quit());
 }
