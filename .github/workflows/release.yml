@@ -72,6 +72,7 @@ jobs:
           for ($n = 0; $n -lt 30 -and (Test-Path $key); $n++) { Start-Sleep 1 }
           if (Test-Path $key) { throw 'Odinstalowanie nie usunęło wpisu' }
           Write-Host 'PASS: instalacja, start i odinstalowanie na Windows'
+          ./test/wznowienie.ps1 -Setup Faktury-Windows.exe -Exe "$env:ProgramFiles\Faktury by Paker\Faktury by Paker.exe"
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: Faktury-Windows.exe, if-no-files-found: error }
   wydanie:
