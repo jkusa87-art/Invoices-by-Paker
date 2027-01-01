@@ -1,5 +1,5 @@
-## 0.2.12
+## 0.2.13
 
-Kody QR na fakturach tworzy teraz własny kod programu. Wyglądają i działają tak samo jak dotąd.
+Program ma teraz te same kolory co strona PakerSoft.com, Menedżer Paker i Launcher: wspólne tło, karty i pomarańczowe wyróżnienie, w jasnym i ciemnym wyglądzie. Napisy są czytelniejsze.
 
-QR codes on invoices are now made by the program's own code. They look and work as before.
+The program now uses the same colours as PakerSoft.com, Paker Manager and the Launcher: a shared background, cards and orange accent, in both the light and dark look. Text is easier to read.

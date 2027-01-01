@@ -1,9 +1,9 @@
-:root{--tlo:#f7fafc;--karta:#fff;--t:#1a202c;--t2:#4a5568;--l:#cbd5e0;--l2:#e2e8f0;--a:#b8500f;--at:#fff;--ab:#fff3e6;--nieb:#2b6cb0;--ok:#276749;--okb:#e6f6ec;--zle:#b42323;--zleb:#fdecec;--uw:#8a4b08;--uwb:#fff4dc;color-scheme:light}
-:root[data-theme=dark]{--tlo:#171c25;--karta:#212835;--t:#edf2f7;--t2:#a9b6c8;--l:#465267;--l2:#323c4d;--a:#f0893b;--at:#1a1208;--ab:#3a2a1c;--nieb:#7db8f5;--ok:#7fd6a2;--okb:#1c3a2a;--zle:#ff9a94;--zleb:#45242a;--uw:#f5c26b;--uwb:#3d321d;color-scheme:dark}
+:root{--tlo:#f6f7fa;--karta:#fff;--t:#101828;--t2:#4b5870;--l:#c3cbd9;--l2:#e1e6ee;--a:#f97316;--at:#101828;--acct:#9a3412;--ab:#fff1e6;--nieb:#9a3412;--ok:#276749;--okb:#e6f6ec;--zle:#b42323;--zleb:#fdecec;--uw:#8a4b08;--uwb:#fff4dc;color-scheme:light}
+:root[data-theme=dark]{--tlo:#0b101b;--karta:#141b2a;--t:#f3f6fb;--t2:#b3bfd3;--l:#3a4761;--l2:#263147;--a:#f97316;--at:#101828;--acct:#fdba74;--ab:#3a2a20;--nieb:#fdba74;--ok:#7fd6a2;--okb:#1c3a2a;--zle:#ff9a94;--zleb:#45242a;--uw:#f5c26b;--uwb:#3d321d;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%}body{margin:0;display:flex;font:15px/1.45 "Segoe UI",Inter,"Noto Sans",sans-serif;background:var(--tlo);color:var(--t)}
 nav{width:200px;flex:none;background:var(--karta);border-right:1px solid var(--l2);padding:16px 12px;display:flex;flex-direction:column;gap:4px}
 .logo{display:flex;gap:10px;align-items:center;margin:0 4px 18px}.logo b{display:block;font-size:18px;line-height:1.1}.logo span{color:var(--t2);font-size:13px}
-nav>button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:8px;font-weight:600}nav>button:hover{background:var(--l2)}nav>button[aria-current]{background:var(--ab);color:var(--a)}
+nav>button{border:0;background:none;text-align:left;padding:9px 12px;border-radius:8px;font-weight:600}nav>button:hover{background:var(--l2)}nav>button[aria-current]{background:var(--ab);color:var(--acct)}
 .dol{margin-top:auto;display:grid;gap:6px;justify-items:start}.dol small{color:var(--t2);padding-left:12px}
 #prawa{flex:1;min-width:0;display:flex;flex-direction:column}.test{background:var(--uwb);color:var(--uw);padding:7px 24px;font-size:14px}main{flex:1;overflow:auto;padding:22px 24px 40px;outline:0}
 h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 12px}.gora{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}.gora h1{margin-right:auto}
