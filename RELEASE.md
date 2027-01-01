@@ -1,5 +1,5 @@
-## 0.2.11
+## 0.2.12
 
-Ręcznie uruchomiony instalator nie zamyka już na siłę programu, który jest zajęty dłużej niż kilkanaście sekund. Zamiast tego prosi o zapisanie pracy i niczego nie zmienia.
+Kody QR na fakturach tworzy teraz własny kod programu. Wyglądają i działają tak samo jak dotąd.
 
-An installer started by hand no longer force-closes the program when it stays busy for longer. It asks you to save your work and changes nothing.
+QR codes on invoices are now made by the program's own code. They look and work as before.

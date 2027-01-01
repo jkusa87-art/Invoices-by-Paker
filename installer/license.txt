@@ -5,7 +5,7 @@ Możesz go używać bezpłatnie w domu, w firmie, w szkole i w urzędzie. Progra
 EN: Invoices by Paker is free software licensed under the MIT License (text below).
 You may use it free of charge at home, at work, at school and in public offices.
 Kod źródłowy / Source code: https://github.com/jkusa87-art/Invoices-by-Paker
-Składniki obce / Third-party components: node-forge (BSD-3-Clause), qrcode (MIT), xmllint-wasm (MIT, zawiera libxml2 – MIT), Electron (MIT). Schematy XSD w schemy/ opublikowało Ministerstwo Finansów.
+Składniki obce / Third-party components: node-forge (BSD-3-Clause), xmllint-wasm (MIT, zawiera libxml2 – MIT), Electron (MIT). Schematy XSD w schemy/ opublikowało Ministerstwo Finansów.
 
 ------------------------------------------------------------
 

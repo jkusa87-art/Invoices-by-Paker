@@ -1,6 +1,6 @@
 {
   "name": "faktury-by-paker",
-  "version": "0.2.11",
+  "version": "0.2.12",
   "description": "Faktury by Paker — faktury, klienci i KSeF",
   "main": "main.js",
   "author": "pakersoft.com",
@@ -14,14 +14,13 @@
   },
   "dependencies": {
     "node-forge": "^1.4.5",
-    "qrcode": "^1.5.4",
     "xmllint-wasm": "^5.0.0"
   },
   "devDependencies": {
+    "@xmldom/xmldom": "^0.9.12",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
-    "xml-crypto": "^6.4.0",
-    "@xmldom/xmldom": "^0.9.12"
+    "xml-crypto": "^6.4.0"
   },
   "build": {
     "appId": "com.pakersoft.faktury",
@@ -29,7 +28,8 @@
     "files": [
       "main.js",
       "wznowienie.js",
-      "paker-folder.js", "preload.js",
+      "paker-folder.js",
+      "preload.js",
       "lib/**/*",
       "app/**/*",
       "schemy/**/*",
